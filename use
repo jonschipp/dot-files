@@ -9,6 +9,7 @@
 #   DRYRUN=1 ./use     # show what would happen
 #
 # Tools: bash firefox ghostty git irssi iterm2 mutt screen tmux weechat zsh
+# Plus "macos" (system shortcuts and preferences), which only runs when named.
 
 set -u
 
@@ -89,6 +90,16 @@ use_iterm2() {
   echo "  $DIR/iterm2"
 }
 
+use_macos() {
+  if [ "$(uname)" != Darwin ]; then
+    echo "macos: skipped, not a Mac"
+  elif [ -n "$DRYRUN" ]; then
+    python3 "$DIR/macos/settings.py" apply --dry-run
+  else
+    python3 "$DIR/macos/settings.py" apply
+  fi
+}
+
 use_mutt() {
   link mutt/muttrc "$HOME/.muttrc"
   link mutt/mutt   "$HOME/.mutt"
@@ -123,7 +134,7 @@ TOOLS="${*:-$ALL}"
 
 for tool in $TOOLS; do
   if ! declare -F "use_$tool" >/dev/null; then
-    echo "unknown tool: $tool (known: $ALL)" >&2
+    echo "unknown tool: $tool (known: $ALL macos)" >&2
     exit 1
   fi
   echo "== $tool"

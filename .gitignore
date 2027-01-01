@@ -13,3 +13,8 @@ WORKLOG.md
 
 # Per-machine Claude Code session settings
 .claude/
+
+# Local session handoffs (machine paths)
+.session-handoffs/
+
+__pycache__/
