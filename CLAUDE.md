@@ -63,7 +63,7 @@ Conventions inside `use`:
 
 ## `macos/` — system shortcuts and preferences
 
-`macos/settings.py export|apply` (stdlib only, Python 3.9+ so it runs on a new
+`macos/settings.py export|apply|restore` (stdlib only, Python 3.9+ so it runs on a new
 Mac). `./use macos` applies; it is deliberately not in `ALL`, so a plain `./use`
 never changes system settings. Only keys listed in `DOMAINS` are saved: the repo
 is public, so never dump a whole preference domain that can hold personal data.

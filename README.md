@@ -14,10 +14,10 @@ On the Mac whose settings you want:
 
 On the other Mac, after cloning:
 
-    DRYRUN=1 ./use macos       # list what would change
+    DRYRUN=1 ./use macos       # list what differs and would change
     ./use macos                # apply it
 
 `./use` on its own never touches system settings. Log out and back in if
 something has not taken effect. Each apply first saves the old settings to
-`~/.macos-settings-backup/<timestamp>/`; put one back with
-`defaults import <name> <file>.plist`.
+`~/.macos-settings-backup/<timestamp>/`; undo it with
+`macos/settings.py restore ~/.macos-settings-backup/<timestamp>`.
