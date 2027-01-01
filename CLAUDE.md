@@ -14,6 +14,7 @@ git/gitconfig, gitignore, gitmessage, git-completion.bash, profile
 irssi/config         iterm2/com.googlecode.iterm2.plist
 mutt/muttrc, mutt/   screen/screenrc
 tmux/tmux.conf       weechat/irc.conf
+macos/settings.py, macos/settings/*.plist
 zsh/zshrc, zsh/zprofile
 ```
 
@@ -59,6 +60,14 @@ Conventions inside `use`:
 - A few destinations are named by *other* config, not by the tool: `git/gitignore`
   → `~/.gitignore_global` (referenced by `core.excludesfile`) and
   `git/gitmessage` → `~/.gitmessage` (`commit.template`).
+
+## `macos/` — system shortcuts and preferences
+
+`macos/settings.py export|apply` (stdlib only, Python 3.9+ so it runs on a new
+Mac). `./use macos` applies; it is deliberately not in `ALL`, so a plain `./use`
+never changes system settings. Only keys listed in `DOMAINS` are saved: the repo
+is public, so never dump a whole preference domain that can hold personal data.
+Tests: `uv run --no-project --with pytest pytest tests`.
 
 ## Secrets
 
