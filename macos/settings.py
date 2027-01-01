@@ -161,7 +161,10 @@ def export(out: Path = SETTINGS, run=defaults) -> None:
             path.unlink(missing_ok=True)
 
 
-def apply(src: Path = SETTINGS, backup: Path | None = None, run=defaults, dry_run: bool = False) -> None:
+def apply(
+    src: Path = SETTINGS, backup: Path | None = None, run=defaults, dry_run: bool = False
+) -> list[str]:
+    """Write the saved settings; return the ones that did not take effect."""
     saved = {p.stem: plistlib.loads(p.read_bytes()) for p in sorted(src.glob("*.plist"))}
     if not saved:
         sys.exit(f"no saved settings in {src}; run `settings.py export` first")
@@ -170,7 +173,7 @@ def apply(src: Path = SETTINGS, backup: Path | None = None, run=defaults, dry_ru
             keys = differing(read(run, domain), values)
             if keys:
                 print(f"would set in {domain}: {', '.join(keys)}")
-        return
+        return []
 
     backup = backup or BACKUPS / time.strftime("%Y%m%d-%H%M%S")
     backup.mkdir(parents=True, exist_ok=True)
@@ -193,11 +196,10 @@ def apply(src: Path = SETTINGS, backup: Path | None = None, run=defaults, dry_ru
         failed += [f"{domain} {key}" for key in missed]
         if not missed:
             print(f"applied: {domain}")
-    if failed:
-        sys.exit("these settings did not take effect: " + ", ".join(failed))
+    return failed
 
 
-def restore(backup: Path, run=defaults) -> None:
+def restore(backup: Path, run=defaults) -> list[str]:
     """Put back every key an apply wrote, deleting those that were unset before."""
     manifest_path = backup / "manifest.plist"
     if not manifest_path.exists():
@@ -213,9 +215,9 @@ def restore(backup: Path, run=defaults) -> None:
                 change(run, domain, "delete", key)
         now = read(run, domain)
         failed += [f"{domain} {key}" for key in keys if now.get(key) != old.get(key)]
-    if failed:
-        sys.exit("these settings were not restored: " + ", ".join(failed))
-    print(f"restored from {backup}")
+    if not failed:
+        print(f"restored from {backup}")
+    return failed
 
 
 def reload_ui() -> None:
@@ -231,17 +233,22 @@ def reload_ui() -> None:
     print("done: log out and back in if a shortcut or trackpad setting has not changed")
 
 
+def finish(failed: list[str]) -> None:
+    """Activate whatever was written, then report anything that was not."""
+    reload_ui()
+    if failed:
+        sys.exit("these settings did not take effect: " + ", ".join(failed))
+
+
 def main(argv: list[str]) -> None:
     if argv == ["export"]:
         export()
     elif argv == ["apply"]:
-        apply()
-        reload_ui()
+        finish(apply())
     elif argv == ["apply", "--dry-run"]:
         apply(dry_run=True)
     elif len(argv) == 2 and argv[0] == "restore":
-        restore(Path(argv[1]))
-        reload_ui()
+        finish(restore(Path(argv[1])))
     else:
         sys.exit(__doc__)
 

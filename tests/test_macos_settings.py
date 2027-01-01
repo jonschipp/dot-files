@@ -146,5 +146,14 @@ def test_per_host_trackpad_settings_travel(tmp_path):
 def test_apply_reports_writes_that_did_not_take(tmp_path):
     saved = tmp_path / "saved"
     settings.export(saved, run=FakeDefaults({"com.apple.dock": {"autohide": True}}))
+    failed = settings.apply(saved, tmp_path / "backup", run=FakeDefaults({}, ignore_writes=True))
+    assert failed == ["com.apple.dock autohide"]
+
+
+def test_failed_setting_still_reloads_the_rest(monkeypatch):
+    reloaded = []
+    monkeypatch.setattr(settings, "apply", lambda: ["com.apple.dock autohide"])
+    monkeypatch.setattr(settings, "reload_ui", lambda: reloaded.append(True))
     with pytest.raises(SystemExit, match="autohide"):
-        settings.apply(saved, tmp_path / "backup", run=FakeDefaults({}, ignore_writes=True))
+        settings.main(["apply"])
+    assert reloaded
