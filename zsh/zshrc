@@ -197,6 +197,7 @@ export PATH="$PATH:$HOME/.lmstudio/bin"
 # llm: toggle Claude Code onto a local vmlx model (llm on|off)
 # Sourced, not run: `on`/`off` set ANTHROPIC_* in this shell.
 [ -f ~/.local/bin/llm ] && . ~/.local/bin/llm
+[ -f ~/repos/cybertoolchain/ctk/completions/ctk.zsh ] && source ~/repos/cybertoolchain/ctk/completions/ctk.zsh
 
 # MLX python env: opt-in, never automatic. `vmlxon` activates it (creating the
 # venv on first use), `vmlxoff` drops back out. A plain shell stays untouched.
@@ -220,3 +221,12 @@ vmlxoff(){
     return 1
   fi
 }
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+
+# Superset CLI
+export PATH="$HOME/superset/bin:$PATH"
+
+# agent-files: review rules learned from past sessions
+alias learn='bash "$HOME/.agents/agent-files/bin/learn.sh"'
+alias claude2='CLAUDE_CONFIG_DIR=~/.claude-second claude'

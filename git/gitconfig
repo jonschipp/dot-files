@@ -32,16 +32,14 @@
 [pull]
   rebase = true
 [push]
-  default = simple
   rebase = true
+	default = simple
 [sendemail]
   smtpencryption = tls
   smtpserver = smtp.gmail.com
   smtpuser = user@org.com
   smtppass = password
   smtpserverport = 587
-[push]
-  default = matching
 [commit]
   template = ~/.gitmessage
 [diff "word"]
@@ -64,3 +62,9 @@
   d       = !git diff
 #[http "git.host.org"] # Works in 1.8+
 #  proxy = socks5://127.0.0.1:50000
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
