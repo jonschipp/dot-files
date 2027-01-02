@@ -64,7 +64,9 @@
 #  proxy = socks5://127.0.0.1:50000
 [credential "https://github.com"]
 	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\" gh auth git-credential
+	helper = osxkeychain
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = !PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\" gh auth git-credential
+	helper = osxkeychain
